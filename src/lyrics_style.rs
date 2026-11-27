@@ -270,7 +270,7 @@ mod tests {
         let mut line=LyricsLine{t:1.0,text:"你 know".into(),spans:vec![
             crate::lyrics::TimedSpan{from:0,to:3,start_ms:1000,end_ms:1100},
             crate::lyrics::TimedSpan{from:4,to:8,start_ms:1500,end_ms:2500},
-        ]};
+        ],end:None,start_shift:0.0,words:Vec::new()};
         assert_eq!(segment_position(&segment_positions(&line,1.5),0,false).unwrap().0,1.0);
         assert_eq!(segment_position(&segment_positions(&line,1.2),4,false).unwrap().0,0.0);
         assert_eq!(segment_position(&segment_positions(&line,2.0),6,false).unwrap().0,0.0);
