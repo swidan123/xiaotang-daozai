@@ -1,0 +1,38 @@
+name: Build Plan A appearance.lyrics v2-ext Preview
+on:
+  push:
+    branches: [preview/appearance-lyrics-v2-ext]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc
+      - name: Feature isolation check (without sdk-js)
+        run: cargo +stable check --locked --lib --features record --target x86_64-pc-windows-msvc
+      - name: Run lyrics, skin & appearance.lyrics tests
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc lyrics:: -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc lyrics_style:: -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc skin_paint:: -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc appearance_assets -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc composable_lyrics_style -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc lyrics_style_v2_ext -- --test-threads=1
+          cargo +stable test --locked --lib --features record,sdk-js,sdk-material --target x86_64-pc-windows-msvc music_page_applies_only_the_selected_lyrics_palette -- --test-threads=1
+      - name: Build release daozai.exe (v0.6.81+ Plan A)
+        run: |
+          $env:CARGO_ENCODED_RUSTFLAGS = "-C$([char]0x1f)target-feature=+crt-static"
+          cargo +stable build --locked --release --features sdk-js,sdk-material --bin daozai --target x86_64-pc-windows-msvc
+      - name: Upload daozai.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daozai-v0681-plan-a-win64
+          path: target/x86_64-pc-windows-msvc/release/daozai.exe
+          retention-days: 14
